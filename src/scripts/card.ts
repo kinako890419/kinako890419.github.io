@@ -48,6 +48,26 @@ export function initCard(scene: HTMLElement) {
       el?.style.setProperty('--fs-link', `${snap(u * 4.5, 6)}px`);
     }
     scene.parentElement?.style.setProperty('--fs-small', `${snap(u * 3.5, 6)}px`);
+
+    if (u !== lastU) {
+      lastU = u;
+      restartSprites();
+    }
+  }
+
+  // iOS WebKit turns the sprite steps' translateY(%) into pixels when the animation starts and
+  // keeps them after the card resizes (e.g. the first paint used the CSS default --u before this
+  // script ran), so every frame lands a little further off and the strip shows seams between
+  // frames. Restarting the animations makes it measure the strip again at the new size.
+  let lastU = 0;
+  function restartSprites() {
+    if (typeof CSSAnimation === 'undefined') return;
+    for (const a of scene.getAnimations({ subtree: true })) {
+      if (a instanceof CSSAnimation) {
+        a.cancel();
+        a.play();
+      }
+    }
   }
 
   resize();

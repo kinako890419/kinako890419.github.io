@@ -90,13 +90,15 @@ const canonical = new URL(translated ? localePath(basePath, lang) : basePath, As
     --accent-pale: var(--accent-front-pale);
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem 1rem;
     padding: 0.75rem clamp(1rem, 4vw, 2rem);
   }
   .site-title {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 0.5rem;
     font-size: 1.125rem;
     color: var(--text);
@@ -108,6 +110,8 @@ const canonical = new URL(translated ? localePath(basePath, lang) : basePath, As
   .site-nav {
     display: flex;
     align-items: center;
+    /* if the header still can't fit one line, the nav wraps below the title, right-aligned */
+    margin-left: auto;
     gap: 1.1rem;
     font-size: 1rem;
   }
@@ -116,10 +120,10 @@ const canonical = new URL(translated ? localePath(basePath, lang) : basePath, As
     text-decoration: none;
     white-space: nowrap;
   }
-  /* smallest phones: the name + icon already link home, so drop 首頁 to fit one line */
-  @media (max-width: 380px) {
+  /* phones: the name + icon already link home, so drop 首頁 and tighten to fit one line */
+  @media (max-width: 520px) {
     .site-header {
-      gap: 0.5rem;
+      column-gap: 0.5rem;
     }
     .site-title {
       gap: 0.35rem;
@@ -133,6 +137,15 @@ const canonical = new URL(translated ? localePath(basePath, lang) : basePath, As
     }
     .site-nav .nav-home {
       display: none;
+    }
+  }
+  /* 360px Android phones: a little less padding keeps it on one line */
+  @media (max-width: 380px) {
+    .site-header {
+      padding-inline: 0.75rem;
+    }
+    .site-nav {
+      gap: 0.4rem;
     }
   }
   .site-nav a:hover {
