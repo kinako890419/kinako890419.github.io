@@ -105,18 +105,22 @@ const options = (Object.keys(languages) as Lang[]).map((l) => ({
       if (open) list.querySelector<HTMLElement>('[aria-current]')?.focus();
     });
 
-    // close on Escape (focus back on the button) or a click / focus outside
+    // close on Escape (focus back on the button) or a press / focus outside
     menu.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !list.hidden) {
         setOpen(false);
         btn.focus();
       }
     });
-    document.addEventListener('click', (e) => {
+    // pointerdown, not click: iOS Safari fires no click for a tap on plain content (text, background)
+    document.addEventListener('pointerdown', (e) => {
       if (!menu.contains(e.target as Node)) setOpen(false);
     });
+    // only when focus lands on something else (Tab away): Safari does not focus a tapped link, so
+    // focus just leaves (relatedTarget null) and closing here would hide the link before its click
     menu.addEventListener('focusout', (e) => {
-      if (!menu.contains(e.relatedTarget as Node | null)) setOpen(false);
+      const to = e.relatedTarget as Node | null;
+      if (to && !menu.contains(to)) setOpen(false);
     });
   }
 </script>
