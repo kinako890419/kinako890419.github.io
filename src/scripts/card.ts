@@ -23,7 +23,7 @@ export function initCard(scene: HTMLElement) {
     const canvas = el.querySelector<HTMLCanvasElement>('.face__holo')!;
     faces[side] = {
       el,
-      art: el.querySelector<HTMLImageElement>('.face__art img')!, // sprite strip; frame 0 on top
+      art: loadImage(el.querySelector<HTMLElement>('.face__art')!.dataset.sheet!), // sprite strip; frame 0 on top
       ctx: canvas.getContext('2d'),
       mask: null,
     };
@@ -48,26 +48,6 @@ export function initCard(scene: HTMLElement) {
       el?.style.setProperty('--fs-link', `${snap(u * 4.5, 6)}px`);
     }
     scene.parentElement?.style.setProperty('--fs-small', `${snap(u * 3.5, 6)}px`);
-
-    if (u !== lastU) {
-      lastU = u;
-      restartSprites();
-    }
-  }
-
-  // iOS WebKit turns the sprite steps' translateY(%) into pixels when the animation starts and
-  // keeps them after the card resizes (e.g. the first paint used the CSS default --u before this
-  // script ran), so every frame lands a little further off and the strip shows seams between
-  // frames. Restarting the animations makes it measure the strip again at the new size.
-  let lastU = 0;
-  function restartSprites() {
-    if (typeof CSSAnimation === 'undefined') return;
-    for (const a of scene.getAnimations({ subtree: true })) {
-      if (a instanceof CSSAnimation) {
-        a.cancel();
-        a.play();
-      }
-    }
   }
 
   resize();
@@ -268,6 +248,12 @@ export function initCard(scene: HTMLElement) {
     }
     if (moving) kick();
   }
+}
+
+function loadImage(src: string) {
+  const img = new Image();
+  img.src = src;
+  return img;
 }
 
 function clamp(v: number, lo: number, hi: number) {

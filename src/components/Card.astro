@@ -32,14 +32,14 @@ const animCss = faces
     const bobSteps: string[] = [];
     s.delays.forEach((d, i) => {
       const at = ((t / total) * 100).toFixed(4);
-      artSteps.push(`${at}% { transform: translateY(${(-100 * i) / s.frames}%); }`);
-      bobSteps.push(`${at}% { transform: translateY(calc(var(--u) * ${s.bubbleOffsets[i]})); }`);
+      artSteps.push(`${at}% { background-position: 0 ${s.frames > 1 ? (100 * i) / (s.frames - 1) : 0}%; }`);
+      bobSteps.push(`${at}% { margin-top: calc(var(--u) * ${s.bubbleOffsets[i]}); }`);
       t += d;
     });
     return `
       @keyframes card-art-${side} { ${artSteps.join(' ')} }
       @keyframes card-bob-${side} { ${bobSteps.join(' ')} }
-      .face--${side} .face__art img { height: ${s.frames * 100}%; animation: card-art-${side} ${total}ms step-end infinite; }
+      .face--${side} .face__art { background-size: 100% ${s.frames * 100}%; animation: card-art-${side} ${total}ms step-end infinite; }
       .face--${side} .face__status { animation: card-bob-${side} ${total}ms step-end infinite; }`;
   })
   .join('\n');
@@ -57,9 +57,11 @@ const isExternal = (url: string) => /^https?:\/\//.test(url);
           aria-label={t(side === 'front' ? 'card.front' : 'card.back')}
           inert={side === 'back'}
         >
-          <div class="face__art">
-            <img src={sprites[side].sheet} alt="" draggable="false" />
-          </div>
+          <div
+            class="face__art"
+            data-sheet={sprites[side].sheet}
+            style={`background-image: url(${sprites[side].sheet})`}
+          />
           {status && (
             <img
               class="face__status"
@@ -166,15 +168,13 @@ const isExternal = (url: string) => /^https?:\/\//.test(url);
     --pale: var(--lilac-pale);
   }
 
+  /* The sprite strip is a background stepped with background-position, not a tall <img> moved
+     with transform: iOS WebKit tiles such a huge layer and can show a frame blank before its
+     tiles are painted, and it keeps a running transform's % steps in stale pixels after a resize. */
   .face__art {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-  }
-
-  .face__art img {
-    display: block;
-    width: 100%;
+    background-repeat: no-repeat;
     image-rendering: pixelated;
   }
 
