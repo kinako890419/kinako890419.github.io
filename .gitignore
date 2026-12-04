@@ -10,3 +10,7 @@ src/data/sprites.generated.json
 
 # blog posts live in their own repo (locally: symlink to ../blog-posts; CI: checked out here)
 src/content/blog
+
+# Playwright output
+test-results/
+playwright-report/

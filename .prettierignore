@@ -5,3 +5,5 @@ public/
 src/content/blog
 src/data/sprites.generated.json
 package-lock.json
+test-results/
+playwright-report/
